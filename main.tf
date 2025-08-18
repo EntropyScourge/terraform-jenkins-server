@@ -36,7 +36,7 @@ resource "google_compute_instance" "jenkins_host" {
   tags         = ["jenkins", "host", "ssh"]
 
   metadata = {
-  ssh-keys = "terraform:${tls_private_key.ssh.public_key_openssh}"
+  ssh-keys = "terraform:${tls_private_key.host_ssh.public_key_openssh}"
   }
 
   boot_disk {
@@ -54,17 +54,55 @@ resource "google_compute_instance" "jenkins_host" {
     }
   }
 
-  metadata_startup_script = file("startup.sh")
+  metadata_startup_script = file("host_startup.sh")
 }
 
-resource "tls_private_key" "ssh" {
+resource "google_compute_instance" "jenkins_agent" {
+  name         = "jenkins-agent"
+  machine_type = "e2-micro"
+  tags         = ["jenkins", "agent", "ssh"]
+
+  metadata = {
+  ssh-keys = "terraform:${tls_private_key.agent_ssh.public_key_openssh}"
+  }
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-12"
+    }
+  }
+
+  network_interface {
+    # network = google_compute_network.jenkins_vpc_network.name
+    # subnetwork = google_compute_subnetwork.subnet.name
+    network = "default"
+    access_config {
+      
+    }
+  }
+
+  metadata_startup_script = file("agent_startup.sh")
+}
+
+resource "tls_private_key" "host_ssh" {
   algorithm = "RSA"
   rsa_bits  = 4096
 }
 
-resource "local_file" "ssh_private_key" {
-  content  = tls_private_key.ssh.private_key_pem
-  filename = "terraform-ssh-key.pem"
+resource "tls_private_key" "agent_ssh" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+resource "local_file" "host_private_key" {
+  content  = tls_private_key.host_ssh.private_key_pem
+  filename = "host-ssh-key.pem"
+  file_permission = "0600"
+}
+
+resource "local_file" "agent_private_key" {
+  content  = tls_private_key.agent_ssh.private_key_pem
+  filename = "agent-ssh-key.pem"
   file_permission = "0600"
 }
 
