@@ -14,4 +14,12 @@ do
     tput cuu1;tput el
 done
 echo "Jenkins installation on the master node complete!"
-echo "To access the web interface, please open http://$(terraform output ip) in a browser."
+host_ip=$(terraform output host_ip)
+host_ssh_command=$(terraform output host_ssh_command)
+agent_ip=$(terraform output agent_ip)
+agent_ssh_command=$(terraform output agent_ssh_command)
+echo "To access the web interface, please open http://${host_ip:1:-1}:8080 in a browser."
+echo "To connect to the host via SSH, enter:" 
+echo "${host_ssh_command}"
+echo "To connect to the agent instance via SSH to set up the Jenkins agent, enter:"
+echo "${agent_ssh_command}"
