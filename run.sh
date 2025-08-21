@@ -14,6 +14,8 @@ do
     tput cuu1;tput el
 done
 echo "Jenkins installation on the master node complete!"
+
+# Giving lots of info to the user
 host_ip=$(terraform output host_ip)
 host_ssh_command=$(terraform output host_ssh_command)
 agent_ip=$(terraform output agent_ip)
